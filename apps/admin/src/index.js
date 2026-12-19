@@ -5,7 +5,7 @@ import App from './App';
 import reportWebVitals from './reportWebVitals';
 import { BrowserRouter } from 'react-router-dom';
 
-console.log('Asios Admin loaded');
+console.log('Asios Admin v1.0.1 loaded');
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
