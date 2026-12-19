@@ -2,6 +2,7 @@ const express = require('express')
 const connectToDatabase = require('./Connection/Connection.js')
 const bodyParser = require('body-parser')
 const cors = require('cors');
+const { version } = require('./package.json')
 const app = express()
 const PORT = process.env.PORT || 3000
 
@@ -32,6 +33,11 @@ app.get('/api/protected', authGuard, (req, res) => {
 
 app.get('/', (req, res) => {
     res.json({ message: 'Welcome to asios server !!' });
+});
+
+app.get('/health', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json({ status: 'ok', version, uptime: process.uptime() });
 });
 
 app.use('/api/product', ProductRoutes)
