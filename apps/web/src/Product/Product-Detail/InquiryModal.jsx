@@ -1,9 +1,12 @@
-import React, { useEffect, useState } from "react";
-import { FiX, FiCheckCircle, FiAlertCircle } from "react-icons/fi";
+/* eslint-disable react/prop-types */
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { FiX, FiCheckCircle, FiAlertCircle, FiArrowUpRight } from "react-icons/fi";
 import {
   useSendProductInquiryEmail,
   useAddProductInquiry,
 } from "../../hooks/Product/ProductInquiryHook";
+import { EASE } from "../../motion";
 
 const InquiryModal = ({ isOpen, onClose, productName }) => {
   const [formData, setFormData] = useState({ name: "", email: "", phone: "", message: "" });
@@ -13,6 +16,12 @@ const InquiryModal = ({ isOpen, onClose, productName }) => {
   const { mutate: sendEmail, loading: sendingEmail } = useSendProductInquiryEmail();
   const { mutate: addInquiry, loading: addingInquiry } = useAddProductInquiry();
   const loading = sendingEmail || addingInquiry;
+  const panelRef = useRef(null);
+
+  // move focus into the dialog when it opens
+  useEffect(() => {
+    if (isOpen) panelRef.current?.focus({ preventScroll: true });
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -78,126 +87,176 @@ const InquiryModal = ({ isOpen, onClose, productName }) => {
     }
   };
 
-  if (!isOpen) return null;
+  const fields = [
+    { name: "name", label: "Your Name", type: "text", placeholder: "Full name", wide: false },
+    { name: "email", label: "Email", type: "email", placeholder: "you@company.com", wide: false },
+    { name: "phone", label: "Phone", type: "tel", placeholder: "Including country code", wide: true },
+  ];
+
+  const rise = (i) => ({
+    initial: { opacity: 0, y: 18 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.7, delay: 0.25 + i * 0.07, ease: EASE },
+  });
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="inquiry-title"
-      className="fixed inset-0 z-[60] flex items-center justify-center px-4 py-6"
-    >
-      <div
-        className="absolute inset-0 bg-ink/60 backdrop-blur-[2px]"
-        onClick={onClose}
-      />
-
-      <div className="relative bg-white w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-lift">
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close"
-          className="absolute top-4 right-4 w-10 h-10 inline-flex items-center justify-center text-ink hover:bg-cream transition-colors z-10"
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          key="inquiry-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="inquiry-title"
+          className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center sm:px-4 sm:py-6"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.4, ease: EASE }}
         >
-          <FiX className="w-5 h-5" />
-        </button>
+          <div className="absolute inset-0 bg-ink/70 backdrop-blur-[3px]" onClick={onClose} />
 
-        <div className="p-8 md:p-10 lg:p-12">
-          <div className="flex items-center gap-3 mb-5">
-            <span className="rule" />
-            <span className="eyebrow">Product Inquiry</span>
-          </div>
-          <h2
-            id="inquiry-title"
-            className="display text-3xl md:text-4xl leading-[1.1] mb-2"
+          <motion.div
+            ref={panelRef}
+            tabIndex={-1}
+            className="relative bg-paper w-full max-w-4xl max-h-[92vh] overflow-y-auto overscroll-contain shadow-lift outline-none grid md:grid-cols-[0.8fr_1.2fr]"
+            initial={{ opacity: 0, y: 60, clipPath: "inset(12% 0% 0% 0%)" }}
+            animate={{ opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0%)" }}
+            exit={{ opacity: 0, y: 40 }}
+            transition={{ duration: 0.7, ease: EASE }}
           >
-            Request a quote.
-          </h2>
-          {productName && (
-            <p className="text-[13px] text-sand-500 mb-8">
-              About: <span className="text-ink font-medium">{productName}</span>
-            </p>
-          )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="group absolute top-3 right-3 md:top-4 md:right-4 w-10 h-10 inline-flex items-center justify-center text-white md:text-ink border border-white/25 md:border-ink/15 hover:bg-primary hover:border-primary hover:text-white transition-colors duration-300 z-10"
+            >
+              <FiX className="w-5 h-5 transition-transform duration-500 ease-editorial group-hover:rotate-90" />
+            </button>
 
-          <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <label className="block">
-              <span className="eyebrow !text-[10px]">Your Name</span>
-              <input
-                type="text"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                required
-                className="mt-2 w-full bg-transparent border-b border-sand-300 focus:border-ink outline-none py-3 text-[15px] text-ink placeholder-sand-400 transition-colors"
-                placeholder="Full name"
+            {/* Title panel */}
+            <div className="surface-dark relative overflow-hidden p-7 pr-16 md:p-10 flex flex-col justify-between gap-8">
+              <div
+                className="absolute inset-0 tile-grid-light opacity-60 pointer-events-none"
+                aria-hidden="true"
               />
-            </label>
-            <label className="block">
-              <span className="eyebrow !text-[10px]">Email</span>
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                required
-                className="mt-2 w-full bg-transparent border-b border-sand-300 focus:border-ink outline-none py-3 text-[15px] text-ink placeholder-sand-400 transition-colors"
-                placeholder="you@company.com"
+              <div
+                className="absolute -bottom-24 -left-24 w-72 h-72 bg-primary/30 rounded-full blur-[110px] pointer-events-none"
+                aria-hidden="true"
               />
-            </label>
-            <label className="block md:col-span-2">
-              <span className="eyebrow !text-[10px]">Phone</span>
-              <input
-                type="tel"
-                name="phone"
-                value={formData.phone}
-                onChange={handleChange}
-                required
-                className="mt-2 w-full bg-transparent border-b border-sand-300 focus:border-ink outline-none py-3 text-[15px] text-ink placeholder-sand-400 transition-colors"
-                placeholder="Including country code"
-              />
-            </label>
-            <label className="block md:col-span-2">
-              <span className="eyebrow !text-[10px]">Message</span>
-              <textarea
-                name="message"
-                value={formData.message}
-                onChange={handleChange}
-                required
-                rows={4}
-                className="mt-2 w-full bg-transparent border-b border-sand-300 focus:border-ink outline-none py-3 text-[15px] text-ink placeholder-sand-400 transition-colors resize-none"
-                placeholder="Quantities, formats, target market…"
-              />
-            </label>
-
-            {error && (
-              <div className="md:col-span-2 flex items-start gap-2 text-[13.5px] text-primary">
-                <FiAlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
-                <span>{error}</span>
+              <div className="relative">
+                <motion.div {...rise(0)} className="flex items-center gap-3 mb-5">
+                  <span className="w-1.5 h-1.5 bg-ember rotate-45" aria-hidden="true" />
+                  <span className="eyebrow">Product Inquiry</span>
+                </motion.div>
+                <motion.h2
+                  {...rise(1)}
+                  id="inquiry-title"
+                  className="display text-3xl md:text-[42px] leading-[1.05] text-white"
+                >
+                  Request <em className="display-italic text-ember">a quote.</em>
+                </motion.h2>
+                {productName && (
+                  <motion.p {...rise(2)} className="mt-5 md:mt-8 text-[13px] text-white/60">
+                    About:{" "}
+                    <span className="block mt-1 display text-xl md:text-2xl text-white break-words">
+                      {productName}
+                    </span>
+                  </motion.p>
+                )}
               </div>
-            )}
-            {success && (
-              <div className="md:col-span-2 flex items-start gap-2 text-[13.5px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-4 py-3">
-                <FiCheckCircle className="w-4 h-4 mt-0.5 shrink-0" />
-                <span>{success}</span>
-              </div>
-            )}
-
-            <div className="md:col-span-2 mt-2 flex flex-wrap items-center justify-between gap-4">
-              <p className="text-[12px] text-sand-500 max-w-sm">
-                We respond within one business day.
-              </p>
-              <button
-                type="submit"
-                disabled={loading}
-                className="btn-primary disabled:opacity-60 disabled:cursor-not-allowed"
+              <motion.p
+                {...rise(3)}
+                className="relative hidden md:block mono text-[10.5px] tracking-[0.2em] uppercase text-white/55 border-t border-white/15 pt-5"
               >
-                {loading ? "Submitting…" : "Submit Inquiry"}
-              </button>
+                We respond within one business day.
+              </motion.p>
             </div>
-          </form>
-        </div>
-      </div>
-    </div>
+
+            {/* Form */}
+            <div className="p-7 md:p-10">
+              <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-7">
+                {fields.map((f, i) => (
+                  <motion.label
+                    key={f.name}
+                    {...rise(i + 1)}
+                    className={`field ${f.wide ? "md:col-span-2" : ""}`}
+                  >
+                    <span className="field__label">{f.label}</span>
+                    <input
+                      type={f.type}
+                      name={f.name}
+                      value={formData[f.name]}
+                      onChange={handleChange}
+                      required
+                      className="field__input"
+                      placeholder={f.placeholder}
+                    />
+                  </motion.label>
+                ))}
+                <motion.label {...rise(4)} className="field md:col-span-2">
+                  <span className="field__label">Message</span>
+                  <textarea
+                    name="message"
+                    value={formData.message}
+                    onChange={handleChange}
+                    required
+                    rows={4}
+                    className="field__input !resize-none"
+                    placeholder="Quantities, formats, target market…"
+                  />
+                </motion.label>
+
+                <AnimatePresence initial={false}>
+                  {error && (
+                    <motion.div
+                      key="error"
+                      role="alert"
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      className="md:col-span-2 flex items-start gap-2 text-[13.5px] text-primary border border-primary/30 bg-primary/5 px-4 py-3"
+                    >
+                      <FiAlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                      <span>{error}</span>
+                    </motion.div>
+                  )}
+                  {success && (
+                    <motion.div
+                      key="success"
+                      role="status"
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      className="md:col-span-2 flex items-start gap-2 text-[13.5px] text-ink border border-ink/15 bg-bone px-4 py-3"
+                    >
+                      <FiCheckCircle className="w-4 h-4 mt-0.5 shrink-0 text-primary" />
+                      <span>{success}</span>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                <motion.div
+                  {...rise(5)}
+                  className="md:col-span-2 mt-1 flex flex-wrap items-center justify-between gap-4"
+                >
+                  <p className="text-[12px] text-sand-500 max-w-sm md:hidden">
+                    We respond within one business day.
+                  </p>
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="btn-primary md:ml-auto disabled:opacity-60 disabled:cursor-not-allowed"
+                  >
+                    {loading ? "Submitting…" : "Submit Inquiry"}
+                    {!loading && <FiArrowUpRight className="w-4 h-4" />}
+                  </button>
+                </motion.div>
+              </form>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };
 

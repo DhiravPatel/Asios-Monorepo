@@ -21,6 +21,7 @@ import ScrollToTop from "./ScrollToTop";
 import NotFound from "./NotFound";
 import Blog from "./Blog/Blog";
 import BlogDetail from "./Blog/BlogDetail";
+import { Cursor, Preloader, RouteCurtain, ScrollProgress } from "./motion/chrome";
 
 // const DisableRightClickAndShortcuts = () => {
 //   React.useEffect(() => {
@@ -62,6 +63,10 @@ function App() {
     <AppProvider>
       <React.Fragment>
         {/* <DisableRightClickAndShortcuts /> */}
+        <Preloader />
+        <RouteCurtain />
+        <ScrollProgress />
+        <Cursor />
         <ScrollToTop>
         <Header />
         <Routes>

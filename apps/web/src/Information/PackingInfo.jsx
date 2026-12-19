@@ -1,7 +1,9 @@
-import React, { useMemo } from "react";
-import { motion } from "framer-motion";
-import packingImg from "../assets/packing.webp";
+import { useMemo } from "react";
+import { Link } from "react-router-dom";
+import { FiArrowRight, FiArrowUpRight, FiBox, FiGrid, FiLayers, FiTruck } from "react-icons/fi";
+import heroImg from "../assets/photos/marble-dark.webp";
 import PageHero from "../PageHero";
+import { Counter, LineDraw, Reveal, SectionHeading, Stagger, StaggerItem } from "../motion";
 
 const rows = [
   { product: "Porcelain Tiles", size: "30x60", thickness: "8.50", weight: "26.5", pcs: "8", sqm: "1.44", boxPallet: "40", palletCont: "26", boxCont: "1040", sqmCont: "1497.60", weightCont: "27910.00", container: "20ft" },
@@ -32,6 +34,13 @@ const columns = [
   { key: "container", label: "Container" },
 ];
 
+// The three levels every table reads across.
+const levels = [
+  { Icon: FiBox, label: "Box", note: "Thickness, weight, pieces and coverage per box" },
+  { Icon: FiLayers, label: "Pallet", note: "Boxes stacked on each pallet" },
+  { Icon: FiTruck, label: "Container", note: "Pallets, boxes, coverage and weight per container" },
+];
+
 const PackingInfo = () => {
   const grouped = useMemo(() => {
     const map = new Map();
@@ -42,10 +51,12 @@ const PackingInfo = () => {
     return Array.from(map.entries());
   }, []);
 
+  const containers = useMemo(() => Array.from(new Set(rows.map((r) => r.container))), []);
+
   return (
     <main>
       <PageHero
-        image={packingImg}
+        image={heroImg}
         eyebrow="Logistics"
         title="Packing"
         italicTitle="details."
@@ -53,74 +64,188 @@ const PackingInfo = () => {
         height="medium"
       />
 
-      <section className="section">
-        <div className="max-w-[1400px] mx-auto px-6 md:px-10 lg:px-12">
-          <div className="flex items-center gap-3 mb-5">
-            <span className="rule" />
-            <span className="eyebrow">Specification Tables</span>
+      {/* 01 — Overview */}
+      <section className="section bg-paper relative overflow-hidden">
+        <div className="shell">
+          <div className="grid lg:grid-cols-12 gap-8 mb-12 md:mb-16 items-end">
+            <SectionHeading
+              className="lg:col-span-8"
+              index="01"
+              eyebrow="Specification Tables"
+              title={
+                <>
+                  Container loading <em className="display-italic text-primary">at a glance.</em>
+                </>
+              }
+            />
+            <Reveal delay={0.2} className="lg:col-span-4 flex lg:justify-end">
+              <dl className="grid grid-cols-3 gap-6 sm:gap-10 w-full lg:w-auto">
+                <div>
+                  <dd className="display text-4xl md:text-5xl leading-none">
+                    <Counter value={String(grouped.length)} duration={1.4} />
+                  </dd>
+                  <dt className="mt-3 mono text-[10px] tracking-[0.18em] uppercase text-sand-500">Product lines</dt>
+                </div>
+                <div>
+                  <dd className="display text-4xl md:text-5xl leading-none">
+                    <Counter value={String(rows.length)} duration={1.4} />
+                  </dd>
+                  <dt className="mt-3 mono text-[10px] tracking-[0.18em] uppercase text-sand-500">Formats</dt>
+                </div>
+                <div>
+                  <dd className="display text-4xl md:text-5xl leading-none !text-primary">{containers.join(" / ")}</dd>
+                  <dt className="mt-3 mono text-[10px] tracking-[0.18em] uppercase text-sand-500">Container</dt>
+                </div>
+              </dl>
+            </Reveal>
           </div>
-          <h2 className="display text-3xl md:text-4xl lg:text-[44px] leading-[1.1] mb-12 max-w-3xl">
-            Container loading <span className="display-italic text-primary">at a glance.</span>
-          </h2>
 
-          <div className="flex flex-col gap-12 md:gap-16">
-            {grouped.map(([product, productRows], idx) => (
-              <motion.div
-                key={product}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={{ duration: 0.7, delay: idx * 0.05, ease: [0.22, 1, 0.36, 1] }}
+          <Stagger className="grid md:grid-cols-3 border-t border-l border-sand-200">
+            {levels.map(({ Icon, label, note }, i) => (
+              <StaggerItem
+                key={label}
+                className="group relative flex items-start gap-5 p-6 md:p-8 border-b border-r border-sand-200 bg-white/60 hover:bg-white transition-colors duration-500"
               >
-                <div className="flex items-baseline justify-between gap-4 mb-5 pb-3 border-b border-sand-200">
-                  <h3 className="display text-2xl md:text-[28px]">{product}</h3>
-                  <span className="text-[11px] tracking-[0.22em] uppercase text-sand-500">
+                <span className="flex items-center justify-center w-12 h-12 shrink-0 border border-sand-300 transition-all duration-700 ease-editorial group-hover:border-primary group-hover:rotate-45">
+                  <Icon className="w-5 h-5 text-ink transition-all duration-700 ease-editorial group-hover:-rotate-45 group-hover:text-primary" />
+                </span>
+                <div>
+                  <span className="mono text-[10px] tracking-[0.2em] uppercase text-primary">Level {String(i + 1).padStart(2, "0")}</span>
+                  <h3 className="display text-[24px] leading-tight mt-1 mb-1.5">{label}</h3>
+                  <p className="text-[13.5px] text-sand-600 leading-[1.7]">{note}</p>
+                </div>
+                {i < levels.length - 1 && (
+                  <FiArrowRight className="hidden md:block absolute right-5 top-8 w-4 h-4 text-sand-400" />
+                )}
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </div>
+      </section>
+
+      {/* 02 — Tables */}
+      <section className="section bg-bone relative overflow-hidden">
+        <div className="shell">
+          <SectionHeading
+            index="02"
+            eyebrow="By Product"
+            size="display-md"
+            className="mb-12 md:mb-16"
+            title={
+              <>
+                Every format, <em className="display-italic text-primary">every figure.</em>
+              </>
+            }
+          />
+
+          <div className="flex flex-col gap-14 md:gap-20">
+            {grouped.map(([product, productRows], idx) => (
+              <div key={product}>
+                <Reveal className="flex items-end justify-between gap-4 mb-4">
+                  <div className="flex items-baseline gap-4 min-w-0">
+                    <span className="mono text-[11px] tracking-[0.2em] text-primary shrink-0">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <h3 className="display text-[26px] md:text-[34px] leading-tight">{product}</h3>
+                  </div>
+                  <span className="mono text-[10.5px] tracking-[0.2em] uppercase text-sand-500 shrink-0 pb-1.5">
                     {productRows.length} {productRows.length === 1 ? "format" : "formats"}
                   </span>
-                </div>
+                </Reveal>
+                <LineDraw className="bg-ink/40" />
 
-                <div className="overflow-x-auto -mx-6 md:-mx-10 lg:-mx-12 px-6 md:px-10 lg:px-12">
-                  <table className="min-w-full border-collapse text-[13px]">
+                <div className="overflow-x-auto bg-white border border-t-0 border-sand-200">
+                  <table className="w-full min-w-[1040px] border-collapse">
                     <thead>
-                      <tr className="border-b border-sand-300">
-                        {columns.map((c) => (
+                      <tr className="border-b border-sand-200">
+                        {columns.map((c, ci) => (
                           <th
                             key={c.key}
-                            className="px-3 py-3 text-left text-[10.5px] tracking-[0.18em] uppercase font-semibold text-sand-600 whitespace-nowrap"
+                            className={`mono font-normal text-[10px] tracking-[0.16em] uppercase text-sand-600 px-4 py-4 text-left whitespace-nowrap ${
+                              ci === 0 ? "sticky left-0 z-[1] bg-white border-r border-sand-200" : ""
+                            }`}
                           >
                             {c.label}
                           </th>
                         ))}
                       </tr>
                     </thead>
-                    <tbody>
+                    <Stagger as="tbody" stagger={0.07} amount={0.1}>
                       {productRows.map((r, i) => (
-                        <tr
+                        <StaggerItem
+                          as="tr"
+                          y={14}
                           key={i}
-                          className="border-b border-sand-200 hover:bg-cream transition-colors"
+                          className="group border-b border-sand-200 last:border-b-0 transition-colors duration-300 hover:bg-paper"
                         >
-                          {columns.map((c) => (
+                          {columns.map((c, ci) => (
                             <td
                               key={c.key}
-                              className="px-3 py-3.5 text-ink/85 whitespace-nowrap"
+                              className={`px-4 py-4 whitespace-nowrap ${
+                                ci === 0
+                                  ? "sticky left-0 z-[1] bg-white group-hover:bg-paper transition-colors duration-300 border-r border-sand-200"
+                                  : ""
+                              }`}
                             >
-                              {r[c.key]}
+                              {ci === 0 ? (
+                                <span className="flex items-center gap-2.5">
+                                  <span className="block h-px w-0 bg-primary transition-all duration-500 ease-editorial group-hover:w-4" />
+                                  <span className="mono text-[13.5px] font-medium text-ink group-hover:text-primary transition-colors duration-300">
+                                    {r[c.key]}
+                                  </span>
+                                </span>
+                              ) : c.key === "container" ? (
+                                <span className="mono text-[11px] tracking-[0.12em] uppercase border border-sand-300 px-2.5 py-1 text-ink/80">
+                                  {r[c.key]}
+                                </span>
+                              ) : (
+                                <span className="mono text-[13px] text-ink/80" style={{ fontVariantNumeric: "tabular-nums" }}>
+                                  {r[c.key]}
+                                </span>
+                              )}
                             </td>
                           ))}
-                        </tr>
+                        </StaggerItem>
                       ))}
-                    </tbody>
+                    </Stagger>
                   </table>
                 </div>
-              </motion.div>
+                <p className="lg:hidden mt-3 flex items-center gap-2 mono text-[10px] tracking-[0.16em] uppercase text-sand-500">
+                  <FiGrid className="w-3 h-3" /> Swipe sideways for all columns
+                </p>
+              </div>
             ))}
           </div>
+        </div>
+      </section>
 
-          <p className="mt-14 pt-6 border-t border-sand-200 text-[12.5px] text-sand-500 leading-[1.8] max-w-3xl">
-            Specifications are indicative and may vary by production run. For precise loading
-            calculations against a specific PO, contact our export desk — we'll prepare a
-            container plan tailored to your shipment.
-          </p>
+      {/* Note */}
+      <section className="bg-paper relative overflow-hidden py-16 md:py-24">
+        <div className="absolute inset-0 tile-grid opacity-60 pointer-events-none" />
+        <div className="shell relative">
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-16 items-center">
+            <Reveal className="lg:col-span-8">
+              <div className="flex items-center gap-4 mb-6">
+                <span className="block h-px w-10 bg-primary" />
+                <span className="eyebrow">Please note</span>
+              </div>
+              <p className="display text-[24px] sm:text-[28px] md:text-[36px] leading-[1.25]">
+                Specifications are indicative and may vary by production run. For precise loading
+                calculations against a specific PO, contact our export desk — we&apos;ll prepare a
+                container plan{" "}
+                <em className="display-italic text-primary">tailored to your shipment.</em>
+              </p>
+            </Reveal>
+            <Reveal delay={0.15} className="lg:col-span-4 flex flex-wrap lg:justify-end items-center gap-8">
+              <Link to="/contact" className="btn-primary">
+                Contact Export Desk
+              </Link>
+              <Link to="/tiles-calculator" className="btn-link">
+                Tiles calculator
+                <FiArrowUpRight className="arrow w-4 h-4" />
+              </Link>
+            </Reveal>
+          </div>
         </div>
       </section>
     </main>

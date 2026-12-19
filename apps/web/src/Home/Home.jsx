@@ -1,4 +1,5 @@
 import Banner from "./Slider";
+import MaterialBand from "./MaterialBand";
 import AboutUs from "./About section/AboutUs";
 import OurProfile from "./OurProfile";
 import Portfolio from "./Portfolio";
@@ -9,17 +10,18 @@ import ErrorBoundary from "./ErrorBoundaries";
 
 const Home = () => {
   return (
-    <div className="relative">
+    <main className="relative">
       <ErrorBoundary>
         <Banner />
+        <MaterialBand />
         <AboutUs />
-        <OurProfile />
         <Portfolio />
+        <OurProfile />
         <CraftProcess />
         <WhyChooseUs />
         <ExportSection />
       </ErrorBoundary>
-    </div>
+    </main>
   );
 };
 

@@ -1,94 +1,131 @@
-import { motion } from 'framer-motion';
-import { FiArrowUpRight } from 'react-icons/fi';
-import service1 from '../assets/office-building.png';
-import service2 from '../assets/logistics.png';
-import service3 from '../assets/construction-site.png';
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
+import { FiArrowUpRight, FiGlobe, FiLayers, FiMapPin } from "react-icons/fi";
+import { EASE, Reveal, SectionHeading } from "../motion";
+import imgProfile from "../assets/Tiles1.webp";
+import imgInfra from "../assets/qc.webp";
+import imgExport from "../assets/export.webp";
 
-const services = [
-    {
-        index: '01',
-        head: 'Company Profile',
-        para: 'Headquartered in Morbi (the Ceramic Capital of India), Asios Global was built to create a category of materials suited to thoughtful interior and exterior construction.',
-        icon: service1,
-    },
-    {
-        index: '02',
-        head: 'Infrastructure',
-        para: 'Our strength lies in a sound, modern infrastructure — manufacturing facilities equipped with the latest machinery and advent-grade technologies.',
-        icon: service3,
-    },
-    {
-        index: '03',
-        head: 'Export Coverage',
-        para: 'High performance and refined aesthetics have made our products widely acknowledged by industry experts across the international panorama.',
-        icon: service2,
-    },
+const pillars = [
+  {
+    index: "01",
+    head: "Company Profile",
+    para: "Headquartered in Morbi (the Ceramic Capital of India), Asios Global was built to create a category of materials suited to thoughtful interior and exterior construction.",
+    Icon: FiMapPin,
+    image: imgProfile,
+    to: "/about",
+  },
+  {
+    index: "02",
+    head: "Infrastructure",
+    para: "Our strength lies in a sound, modern infrastructure — manufacturing facilities equipped with the latest machinery and advent-grade technologies.",
+    Icon: FiLayers,
+    image: imgInfra,
+    to: "/quality-assurance",
+  },
+  {
+    index: "03",
+    head: "Export Coverage",
+    para: "High performance and refined aesthetics have made our products widely acknowledged by industry experts across the international panorama.",
+    Icon: FiGlobe,
+    image: imgExport,
+    to: "/export",
+  },
 ];
 
+// Three pillars as an expanding accordion of panels: the hovered panel opens
+// wide and reveals its photograph, the others fold to a spine.
 const OurProfile = () => {
-    return (
-        <section className="section bg-ink text-white relative overflow-hidden">
-            {/* ambient red glow */}
-            <div className="absolute -top-32 -right-32 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute -bottom-40 -left-32 w-[500px] h-[500px] bg-primary/5 rounded-full blur-3xl pointer-events-none" />
+  const [active, setActive] = useState(0);
 
-            <div className="relative max-w-[1400px] mx-auto px-6 md:px-10 lg:px-12">
-                <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8 mb-14 md:mb-16">
-                    <div>
-                        <div className="flex items-center gap-3 mb-5">
-                            <span className="rule rule-light !w-10" />
-                            <span className="eyebrow eyebrow-light !text-white">Our Profile</span>
-                        </div>
-                        <h2 className="display !text-white text-4xl md:text-5xl lg:text-[56px] max-w-2xl">
-                            Founded on craft. <br />
-                            <span className="display-italic text-primary">Driven by reach.</span>
-                        </h2>
-                    </div>
-                    <p className="text-[15px] text-white/65 leading-[1.8] max-w-md">
-                        Three pillars define how Asios operates — from the foundry floor in Morbi
-                        to ports across fifty markets.
-                    </p>
+  return (
+    <section className="section bg-bone relative overflow-hidden">
+      <div className="shell">
+        <div className="grid lg:grid-cols-12 gap-8 mb-14 md:mb-20 items-end">
+          <SectionHeading
+            className="lg:col-span-8"
+            index="03"
+            eyebrow="Our profile"
+            title={
+              <>
+                Founded on craft. <br />
+                <em className="display-italic text-primary">Driven by reach.</em>
+              </>
+            }
+          />
+          <Reveal delay={0.2} className="lg:col-span-4 lede">
+            Three pillars define how Asios operates — from the foundry floor in Morbi to ports across fifty markets.
+          </Reveal>
+        </div>
+
+        <Reveal className="flex flex-col lg:flex-row gap-3 lg:h-[560px]">
+          {pillars.map((p, i) => {
+            const open = active === i;
+            return (
+              <motion.article
+                key={p.index}
+                onMouseEnter={() => setActive(i)}
+                onFocus={() => setActive(i)}
+                onClick={() => setActive(i)}
+                className="group relative overflow-hidden bg-ink text-white cursor-pointer min-h-[300px] lg:min-h-0"
+                animate={{ flexGrow: open ? 5 : 1 }}
+                initial={false}
+                transition={{ duration: 0.9, ease: EASE }}
+                style={{ flexBasis: 0 }}
+              >
+                <motion.img
+                  src={p.image}
+                  alt=""
+                  loading="lazy"
+                  className="absolute inset-0 w-full h-full object-cover"
+                  animate={{ scale: open ? 1 : 1.2, opacity: open ? 0.55 : 0.22 }}
+                  transition={{ duration: 1.2, ease: EASE }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/20" />
+
+                <div className="relative h-full flex flex-col justify-between p-7 md:p-9">
+                  <div className="flex items-start justify-between">
+                    <span className="mono text-[11px] tracking-[0.2em] text-ember">[ {p.index} ]</span>
+                    <p.Icon className="w-6 h-6 text-white/70" />
+                  </div>
+
+                  <div>
+                    <h3
+                      className={`display !text-white leading-[1.05] transition-[font-size] duration-700 ease-editorial ${
+                        open
+                          ? "text-[30px] md:text-[40px]"
+                          : "text-[30px] lg:text-[26px] lg:[writing-mode:vertical-rl] lg:rotate-180 lg:whitespace-nowrap"
+                      }`}
+                    >
+                      {p.head}
+                    </h3>
+                    <motion.div
+                      initial={false}
+                      animate={{ height: open ? "auto" : 0, opacity: open ? 1 : 0 }}
+                      transition={{ duration: 0.7, ease: EASE, delay: open ? 0.15 : 0 }}
+                      className="overflow-hidden"
+                    >
+                      <p className="mt-4 text-[14.5px] text-white/75 leading-[1.8] max-w-lg">{p.para}</p>
+                      <Link to={p.to} className="btn-link btn-link--light mt-6">
+                        Learn more <FiArrowUpRight className="arrow w-4 h-4" />
+                      </Link>
+                    </motion.div>
+                  </div>
                 </div>
 
-                <div className="grid lg:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-6 md:gap-8">
-                    {services.map((item, i) => (
-                        <motion.article
-                            key={i}
-                            initial={{ opacity: 0, y: 28 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true, amount: 0.2 }}
-                            transition={{ duration: 0.7, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                            className="group relative bg-white/[0.03] p-8 lg:p-10 border border-white/10 hover:border-primary hover:bg-white/[0.05] transition-all duration-500 ease-editorial flex flex-col h-full"
-                        >
-                            <div className="flex items-start justify-between mb-8">
-                                <span className="display !text-white/30 text-2xl tracking-wider group-hover:!text-primary transition-colors duration-500">
-                                    {item.index}
-                                </span>
-                                <img
-                                    src={item.icon}
-                                    alt=""
-                                    aria-hidden="true"
-                                    className="w-14 h-14 object-contain opacity-60 group-hover:opacity-90 transition-opacity brightness-0 invert"
-                                />
-                            </div>
-
-                            <h3 className="display !text-white text-3xl md:text-[34px] mb-4 leading-[1.1]">
-                                {item.head}
-                            </h3>
-                            <p className="text-[14.5px] text-white/65 leading-[1.75] flex-1">
-                                {item.para}
-                            </p>
-
-                            <div className="mt-8 flex items-center gap-2 text-[11px] tracking-[0.22em] uppercase font-semibold text-white">
-                                <span>Learn more</span>
-                                <FiArrowUpRight className="w-4 h-4 transition-transform duration-500 ease-editorial group-hover:translate-x-1 group-hover:-translate-y-0.5 text-primary" />
-                            </div>
-                        </motion.article>
-                    ))}
-                </div>
-            </div>
-        </section>
-    );
+                <span
+                  className={`absolute left-0 bottom-0 h-[3px] bg-primary transition-all duration-700 ease-editorial ${
+                    open ? "w-full" : "w-0"
+                  }`}
+                />
+              </motion.article>
+            );
+          })}
+        </Reveal>
+      </div>
+    </section>
+  );
 };
 
 export default OurProfile;

@@ -10,6 +10,8 @@ export default {
     // prefer the brand tokens added via `extend.colors` below.
     colors: {
       'primary': '#a42832',
+      'transparent': 'transparent',
+      'current': 'currentColor',
       'white': '#fff',
       'black': '#000',
       'gray': '#d4d4d440',
@@ -30,13 +32,21 @@ export default {
     },
     extend: {
       fontFamily: {
-        montserrat: ['Montserrat', 'sans-serif'],
-        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-        display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        // `montserrat` kept as an alias so older class names pick up the new body face
+        montserrat: ['Manrope', 'system-ui', 'sans-serif'],
+        sans: ['Manrope', 'system-ui', 'sans-serif'],
+        serif: ['Fraunces', 'Georgia', 'serif'],
+        display: ['Fraunces', 'Georgia', 'serif'],
+        mono: ['"DM Mono"', 'ui-monospace', 'monospace'],
       },
       colors: {
         'primary-dark': '#7c1c25',
-        ink: '#1a1612',
+        ink: '#14110f',
+        coal: '#1d1916',
+        ember: '#d8515c',
+        brass: '#b89b6a',
+        paper: '#f8f5ef',
+        bone: '#efeae1',
         cream: '#faf8f3',
         ivory: '#f4f2ec',
         // brand-aligned warm neutral scale for new design system
@@ -63,6 +73,19 @@ export default {
       },
       transitionTimingFunction: {
         'editorial': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'expo': 'cubic-bezier(0.87, 0, 0.13, 1)',
+      },
+      keyframes: {
+        'float-slow': { '0%,100%': { transform: 'translate3d(0,0,0)' }, '50%': { transform: 'translate3d(0,-14px,0)' } },
+        'spin-slow': { to: { transform: 'rotate(360deg)' } },
+        'scroll-cue': { '0%': { transform: 'translateY(-100%)' }, '100%': { transform: 'translateY(100%)' } },
+        'pulse-ring': { '0%': { transform: 'scale(0.8)', opacity: '0.9' }, '100%': { transform: 'scale(2.4)', opacity: '0' } },
+      },
+      animation: {
+        'float-slow': 'float-slow 7s ease-in-out infinite',
+        'spin-slow': 'spin-slow 18s linear infinite',
+        'scroll-cue': 'scroll-cue 2.2s cubic-bezier(0.87,0,0.13,1) infinite',
+        'pulse-ring': 'pulse-ring 2.4s cubic-bezier(0.22,1,0.36,1) infinite',
       },
     },
   },

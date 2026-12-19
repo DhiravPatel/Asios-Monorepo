@@ -1,9 +1,33 @@
-import React, { useState } from "react";
-import { motion } from "framer-motion";
-import { FiCheckCircle, FiAlertCircle } from "react-icons/fi";
+import { useState } from "react";
+import { AnimatePresence } from "framer-motion";
+import {
+  FiAlertCircle,
+  FiCheckCircle,
+  FiClock,
+  FiCopy,
+  FiDroplet,
+  FiLayers,
+  FiMaximize,
+  FiTag,
+} from "react-icons/fi";
 import sampleCover2 from "../assets/samplecover2.webp";
+import surfaceImg from "../assets/photos/marble-white.webp";
 import { useSendInquiryEmail, useAddInquiry } from "../hooks/Inquiry/InquiryHook";
 import PageHero from "../PageHero";
+import { ImageReveal, Reveal, SectionHeading, Stagger, StaggerItem, motion } from "../motion";
+
+// The three sample formats named in the service description.
+const formats = [
+  { Icon: FiCopy, label: "Wallets" },
+  { Icon: FiLayers, label: "Hand boards" },
+  { Icon: FiMaximize, label: "Full-size pieces" },
+];
+
+const notes = [
+  { Icon: FiTag, text: "Some products are 'Special Order' items and may not be available as samples." },
+  { Icon: FiDroplet, text: "Samples give a general impression. Colour and pattern can vary between batches and at scale." },
+  { Icon: FiClock, text: "Requesting samples is not an order. Please allow up to 14 days for delivery." },
+];
 
 const SampleRequest = () => {
   const [formData, setFormData] = useState({ name: "", email: "", phone: "", message: "" });
@@ -27,11 +51,15 @@ const SampleRequest = () => {
     try {
       const result = await sendEmail(formData);
       if (result?.success) anyOk = true;
-    } catch {}
+    } catch {
+      /* fall through to the second channel */
+    }
     try {
       await addInquiry(formData);
       anyOk = true;
-    } catch {}
+    } catch {
+      /* handled below */
+    }
     if (anyOk) {
       setSuccess("Thank you — your sample request has been received. We'll be in touch shortly.");
       setFormData({ name: "", email: "", phone: "", message: "" });
@@ -51,148 +79,188 @@ const SampleRequest = () => {
         height="medium"
       />
 
-      <section className="section">
-        <div className="max-w-[1400px] mx-auto px-6 md:px-10 lg:px-12">
-          <div className="grid lg:grid-cols-12 gap-10 lg:gap-16">
+      <section className="section bg-paper relative">
+        <div className="shell">
+          <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             {/* Service info */}
-            <motion.div
-              className="lg:col-span-6"
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <div className="flex items-center gap-3 mb-5">
-                <span className="rule" />
-                <span className="eyebrow">Sample Service</span>
-              </div>
-              <h2 className="display text-4xl md:text-5xl lg:text-[48px] leading-[1.05] mb-7">
-                See it before you <span className="display-italic text-primary">specify it.</span>
-              </h2>
-              <p className="text-[15px] text-sand-600 leading-[1.85] mb-5">
+            <div className="lg:col-span-6">
+              <SectionHeading
+                index="01"
+                eyebrow="Sample Service"
+                size="display-md"
+                title={
+                  <>
+                    See it before you <em className="display-italic text-primary">specify it.</em>
+                  </>
+                }
+              />
+              <Reveal delay={0.15} className="mt-8 lede">
                 We understand it can be difficult to read colour and finish from a screen. To help
                 you make the right choice, we offer a sample service across most of our product
                 ranges — wallets, hand boards, and full-size pieces are available to architects,
                 designers, and specifiers.
-              </p>
-              <p className="text-[15px] text-sand-600 leading-[1.85] mb-10">
+              </Reveal>
+
+              <Stagger className="mt-9 grid grid-cols-3 border-t border-l border-sand-200">
+                {formats.map(({ Icon, label }) => (
+                  <StaggerItem
+                    key={label}
+                    className="group flex flex-col gap-5 p-4 sm:p-6 border-b border-r border-sand-200 bg-white/60 hover:bg-white transition-colors duration-500"
+                  >
+                    <span className="flex items-center justify-center w-11 h-11 border border-sand-300 transition-all duration-700 ease-editorial group-hover:border-primary group-hover:rotate-45">
+                      <Icon className="w-[18px] h-[18px] text-ink transition-all duration-700 ease-editorial group-hover:-rotate-45 group-hover:text-primary" />
+                    </span>
+                    <span className="display text-[17px] sm:text-[21px] leading-tight">{label}</span>
+                  </StaggerItem>
+                ))}
+              </Stagger>
+
+              <Reveal delay={0.1} className="mt-9 lede">
                 Our catalogues include the technical detail required for full specification:
                 conformance charts, slip resistance values, colour notation, and Light Reflectance
                 referencing.
-              </p>
+              </Reveal>
+
+              <div className="mt-10 ticks">
+                <ImageReveal
+                  src={surfaceImg}
+                  alt=""
+                  direction="right"
+                  parallax={24}
+                  className="w-full aspect-[16/8] bg-sand-200"
+                />
+              </div>
 
               {/* Important notes */}
-              <div className="border-l-2 border-primary bg-cream p-6 md:p-7">
-                <span className="eyebrow !text-[10px]">Please Note</span>
-                <ul className="mt-4 flex flex-col gap-3 text-[13.5px] text-sand-700 leading-[1.7]">
-                  <li className="flex gap-3">
-                    <span className="w-1.5 h-1.5 mt-2 bg-primary rounded-full shrink-0" />
-                    <span>Some products are 'Special Order' items and may not be available as samples.</span>
-                  </li>
-                  <li className="flex gap-3">
-                    <span className="w-1.5 h-1.5 mt-2 bg-primary rounded-full shrink-0" />
-                    <span>Samples give a general impression. Colour and pattern can vary between batches and at scale.</span>
-                  </li>
-                  <li className="flex gap-3">
-                    <span className="w-1.5 h-1.5 mt-2 bg-primary rounded-full shrink-0" />
-                    <span>Requesting samples is not an order. Please allow up to 14 days for delivery.</span>
-                  </li>
-                </ul>
+              <div className="mt-12">
+                <Reveal y={14} className="flex items-center gap-4 mb-2">
+                  <span className="block h-px w-10 bg-primary" />
+                  <span className="eyebrow">Please Note</span>
+                </Reveal>
+                <Stagger as="ul" stagger={0.08}>
+                  {notes.map(({ Icon, text }, i) => (
+                    <StaggerItem
+                      as="li"
+                      y={16}
+                      key={i}
+                      className="flex items-start gap-5 py-5 border-b border-sand-200 text-[14px] text-sand-700 leading-[1.75]"
+                    >
+                      <Icon className="w-[18px] h-[18px] mt-1 text-primary shrink-0" />
+                      <span>{text}</span>
+                    </StaggerItem>
+                  ))}
+                </Stagger>
               </div>
-            </motion.div>
+            </div>
 
             {/* Form */}
-            <motion.div
-              className="lg:col-span-6"
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <div className="bg-white border border-sand-200 p-8 md:p-10 lg:p-12 shadow-soft">
-                <div className="flex items-center gap-3 mb-5">
-                  <span className="rule" />
-                  <span className="eyebrow">Request Form</span>
-                </div>
-                <h2 className="display text-3xl md:text-4xl lg:text-[42px] leading-[1.1] mb-8">
-                  Tell us what to <span className="display-italic text-primary">send.</span>
-                </h2>
-
-                <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <label className="block">
-                    <span className="eyebrow !text-[10px]">Your Name</span>
-                    <input
-                      type="text"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      required
-                      className="mt-2 w-full bg-transparent border-b border-sand-300 focus:border-ink outline-none py-3 text-[15px] text-ink placeholder-sand-400 transition-colors"
-                      placeholder="Full name"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="eyebrow !text-[10px]">Email</span>
-                    <input
-                      type="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      required
-                      className="mt-2 w-full bg-transparent border-b border-sand-300 focus:border-ink outline-none py-3 text-[15px] text-ink placeholder-sand-400 transition-colors"
-                      placeholder="you@company.com"
-                    />
-                  </label>
-                  <label className="block md:col-span-2">
-                    <span className="eyebrow !text-[10px]">Phone</span>
-                    <input
-                      type="tel"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      required
-                      className="mt-2 w-full bg-transparent border-b border-sand-300 focus:border-ink outline-none py-3 text-[15px] text-ink placeholder-sand-400 transition-colors"
-                      placeholder="Including country code"
-                    />
-                  </label>
-                  <label className="block md:col-span-2">
-                    <span className="eyebrow !text-[10px]">Sample Details</span>
-                    <textarea
-                      name="message"
-                      value={formData.message}
-                      onChange={handleChange}
-                      required
-                      rows={5}
-                      className="mt-2 w-full bg-transparent border-b border-sand-300 focus:border-ink outline-none py-3 text-[15px] text-ink placeholder-sand-400 transition-colors resize-none"
-                      placeholder="Which collections, finishes, or sizes? Include shipping address."
-                    />
-                  </label>
-
-                  {error && (
-                    <div className="md:col-span-2 flex items-start gap-2 text-[13.5px] text-primary">
-                      <FiAlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
-                      <span>{error}</span>
-                    </div>
-                  )}
-                  {success && (
-                    <div className="md:col-span-2 flex items-start gap-2 text-[13.5px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-4 py-3">
-                      <FiCheckCircle className="w-4 h-4 mt-0.5 shrink-0" />
-                      <span>{success}</span>
-                    </div>
-                  )}
-
-                  <div className="md:col-span-2 mt-2">
-                    <button
-                      type="submit"
-                      disabled={loading}
-                      className="btn-primary disabled:opacity-60 disabled:cursor-not-allowed"
-                    >
-                      {loading ? "Sending…" : "Submit Request"}
-                    </button>
+            <Reveal delay={0.12} className="lg:col-span-6 lg:sticky lg:top-28">
+              <div className="surface-dark relative overflow-hidden p-6 sm:p-8 md:p-10 lg:p-12 shadow-lift">
+                <div className="absolute inset-0 tile-grid-light opacity-60 pointer-events-none" />
+                <div className="relative">
+                  <div className="flex items-center gap-4 mb-6">
+                    <span className="mono text-[11px] tracking-[0.2em] text-ember">[ 02 ]</span>
+                    <span className="block h-px w-10 bg-white/40" />
+                    <span className="eyebrow eyebrow-light">Request Form</span>
                   </div>
-                </form>
+                  <h2 className="display !text-white text-3xl md:text-4xl lg:text-[44px] leading-[1.06] mb-10">
+                    Tell us what to <em className="display-italic text-ember">send.</em>
+                  </h2>
+
+                  <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-8">
+                    <label className="field">
+                      <span className="field__label">Your Name</span>
+                      <input
+                        type="text"
+                        name="name"
+                        value={formData.name}
+                        onChange={handleChange}
+                        required
+                        autoComplete="name"
+                        className="field__input"
+                        placeholder="Full name"
+                      />
+                    </label>
+                    <label className="field">
+                      <span className="field__label">Email</span>
+                      <input
+                        type="email"
+                        name="email"
+                        value={formData.email}
+                        onChange={handleChange}
+                        required
+                        autoComplete="email"
+                        className="field__input"
+                        placeholder="you@company.com"
+                      />
+                    </label>
+                    <label className="field md:col-span-2">
+                      <span className="field__label">Phone</span>
+                      <input
+                        type="tel"
+                        name="phone"
+                        value={formData.phone}
+                        onChange={handleChange}
+                        required
+                        autoComplete="tel"
+                        className="field__input"
+                        placeholder="Including country code"
+                      />
+                    </label>
+                    <label className="field md:col-span-2">
+                      <span className="field__label">Sample Details</span>
+                      <textarea
+                        name="message"
+                        value={formData.message}
+                        onChange={handleChange}
+                        required
+                        rows={5}
+                        className="field__input !resize-none"
+                        placeholder="Which collections, finishes, or sizes? Include shipping address."
+                      />
+                    </label>
+
+                    <AnimatePresence initial={false}>
+                      {error && (
+                        <motion.div
+                          key="error"
+                          role="alert"
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0 }}
+                          className="md:col-span-2 flex items-start gap-3 text-[13.5px] leading-[1.6] text-ember border border-ember/40 bg-ember/10 px-4 py-3"
+                        >
+                          <FiAlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                          <span>{error}</span>
+                        </motion.div>
+                      )}
+                      {success && (
+                        <motion.div
+                          key="success"
+                          role="status"
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0 }}
+                          className="md:col-span-2 flex items-start gap-3 text-[13.5px] leading-[1.6] text-[#a8dcc0] border border-[#a8dcc0]/40 bg-[#a8dcc0]/10 px-4 py-3"
+                        >
+                          <FiCheckCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                          <span>{success}</span>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    <div className="md:col-span-2 mt-1 flex flex-wrap items-center gap-x-8 gap-y-4">
+                      <button type="submit" disabled={loading} className="btn-primary btn-primary--red">
+                        {loading ? "Sending…" : "Submit Request"}
+                      </button>
+                      <span className="mono text-[10px] tracking-[0.18em] uppercase text-white/40">
+                        All fields required
+                      </span>
+                    </div>
+                  </form>
+                </div>
               </div>
-            </motion.div>
+            </Reveal>
           </div>
         </div>
       </section>

@@ -1,8 +1,20 @@
-import React, { useState } from "react";
-import { motion } from "framer-motion";
-import { FiChevronDown } from "react-icons/fi";
-import tileCalc from "../assets/tile-calc.webp";
+/* eslint-disable react/prop-types */
+import { useEffect, useRef, useState } from "react";
+import { animate } from "framer-motion";
+import { FiArrowUpRight, FiRotateCcw } from "react-icons/fi";
+import { Link } from "react-router-dom";
+import heroImg from "../assets/Tiles2.webp";
 import PageHero from "../PageHero";
+import {
+  EASE,
+  LineDraw,
+  Reveal,
+  SectionHeading,
+  Stagger,
+  StaggerItem,
+  motion,
+  useReducedMotion,
+} from "../motion";
 
 const tileSizes = [
   "300x600",
@@ -23,6 +35,117 @@ const tileData = {
   "1200x1200": { pcsPerBox: 2, sqm: 2.88, sqFt: 30.99 },
   "1200x1800": { pcsPerBox: 2, sqm: 4.32, sqFt: 46.48 },
 };
+
+const pretty = (s) => s.replace("x", " × ");
+
+// How the estimate is worked out — mirrors calculate() below.
+const method = [
+  { n: "01", title: "Measure the surface", body: "Length × width gives the total area in square feet." },
+  { n: "02", title: "Divide by box coverage", body: "Area ÷ the square feet one box covers, rounded up to a full box." },
+  { n: "03", title: "Count the tiles", body: "Boxes × pieces per box gives the number of tiles you receive." },
+];
+
+/* Number that rolls from its previous value to the new one. */
+const Figure = ({ value, className }) => {
+  const reduce = useReducedMotion();
+  const [n, setN] = useState(0);
+  const shown = useRef(0);
+
+  useEffect(() => {
+    if (reduce) {
+      shown.current = value;
+      setN(value);
+      return undefined;
+    }
+    const controls = animate(shown.current, value, {
+      duration: 1.1,
+      ease: EASE,
+      onUpdate: (v) => {
+        shown.current = v;
+        setN(Math.round(v));
+      },
+      onComplete: () => {
+        shown.current = value;
+        setN(value);
+      },
+    });
+    return () => controls.stop();
+  }, [value, reduce]);
+
+  return (
+    <span className={className} style={{ fontVariantNumeric: "tabular-nums" }}>
+      {n}
+    </span>
+  );
+};
+
+/* Proportional floor plan that redraws as the measurements change. */
+const PlanPreview = ({ length, width, size }) => {
+  const l = parseFloat(length);
+  const w = parseFloat(width);
+  const valid = l > 0 && w > 0;
+  const BOX_W = 260;
+  const BOX_H = 150;
+  const scale = valid ? Math.min(BOX_W / l, BOX_H / w) : 0;
+  const rw = valid ? Math.max(l * scale, 6) : 150;
+  const rh = valid ? Math.max(w * scale, 6) : 96;
+
+  let tile = null;
+  if (valid && size) {
+    const [a, b] = size.split("x").map((v) => (parseFloat(v) / 304.8) * scale);
+    if (a >= 4 && b >= 4) tile = { a, b };
+  }
+
+  return (
+    <div className="relative border border-sand-200 bg-paper px-5 pt-5 pb-4">
+      <div className="flex items-center justify-between mb-4">
+        <span className="mono text-[10px] tracking-[0.2em] uppercase text-sand-500">Layout preview</span>
+        <span className="mono text-[10px] tracking-[0.2em] uppercase text-sand-500">
+          {valid ? `${l} × ${w} ft` : "— × — ft"}
+        </span>
+      </div>
+      <div className="flex items-center justify-center h-[170px]">
+        <motion.div
+          className={`relative border ${valid ? "border-primary bg-white" : "border-dashed border-sand-300"}`}
+          animate={{ width: rw, height: rh }}
+          transition={{ duration: 0.8, ease: EASE }}
+          style={
+            tile
+              ? {
+                  backgroundImage:
+                    "linear-gradient(to right, rgba(164,40,50,0.28) 1px, transparent 1px), linear-gradient(to bottom, rgba(164,40,50,0.28) 1px, transparent 1px)",
+                  backgroundSize: `${tile.b}px ${tile.a}px`,
+                }
+              : undefined
+          }
+        >
+          <span className="absolute -top-[7px] -left-[7px] w-[13px] h-[13px] border-t border-l border-ink/40" />
+          <span className="absolute -bottom-[7px] -right-[7px] w-[13px] h-[13px] border-b border-r border-ink/40" />
+        </motion.div>
+      </div>
+      <p className="mt-3 mono text-[10px] tracking-[0.14em] uppercase text-sand-500">
+        {tile ? `Grid drawn at ${pretty(size)} mm` : "Proportions update as you type"}
+      </p>
+    </div>
+  );
+};
+
+const ResultRow = ({ label, unit, value, accent }) => (
+  <div className="py-5 flex items-end justify-between gap-6 border-b border-white/10">
+    <span className="mono text-[11px] tracking-[0.18em] uppercase text-white/55 pb-2">{label}</span>
+    <span className="flex items-baseline gap-2">
+      {value === null ? (
+        <span className="display !text-white/25 text-4xl md:text-5xl leading-none">—</span>
+      ) : (
+        <Figure
+          value={value}
+          className={`display text-4xl md:text-5xl leading-none ${accent ? "!text-ember" : "!text-white"}`}
+        />
+      )}
+      {unit && <span className="mono text-[10px] tracking-[0.18em] uppercase text-white/40">{unit}</span>}
+    </span>
+  </div>
+);
 
 const TilesCalculator = () => {
   const [length, setLength] = useState("");
@@ -54,10 +177,15 @@ const TilesCalculator = () => {
     setResult(null);
   };
 
+  const onSubmit = (e) => {
+    e.preventDefault();
+    calculate();
+  };
+
   return (
     <main>
       <PageHero
-        image={tileCalc}
+        image={heroImg}
         eyebrow="Plan Ahead"
         title="Tiles"
         italicTitle="calculator."
@@ -65,141 +193,239 @@ const TilesCalculator = () => {
         height="medium"
       />
 
-      <section className="section">
-        <div className="max-w-[1400px] mx-auto px-6 md:px-10 lg:px-12">
-          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12">
-            {/* Inputs */}
-            <motion.div
-              className="lg:col-span-7"
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <div className="bg-white border border-sand-200 p-8 md:p-10 lg:p-12 shadow-soft">
-                <div className="flex items-center gap-3 mb-5">
-                  <span className="rule" />
-                  <span className="eyebrow">Project Details</span>
-                </div>
-                <h2 className="display text-3xl md:text-4xl lg:text-[44px] leading-[1.1] mb-8">
-                  Enter your <span className="display-italic text-primary">measurements.</span>
-                </h2>
+      {/* 01 — Calculator */}
+      <section className="section bg-paper relative overflow-hidden">
+        <div className="shell">
+          <div className="grid lg:grid-cols-12 gap-8 mb-12 md:mb-16 items-end">
+            <SectionHeading
+              className="lg:col-span-8"
+              index="01"
+              eyebrow="Project Details"
+              title={
+                <>
+                  Enter your <em className="display-italic text-primary">measurements.</em>
+                </>
+              }
+            />
+            <Reveal delay={0.2} className="lg:col-span-4 lede">
+              Fill in the dimensions and tile size to see your estimated coverage, total tiles, and
+              boxes required.
+            </Reveal>
+          </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <label className="block">
-                    <span className="eyebrow !text-[10px]">Length (Feet)</span>
+          <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+            {/* Inputs */}
+            <Reveal className="lg:col-span-7">
+              <form
+                noValidate
+                onSubmit={onSubmit}
+                className="h-full bg-white border border-sand-200 shadow-soft p-6 sm:p-8 md:p-10 lg:p-12"
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-8">
+                  <label className="field">
+                    <span className="field__label">Length (Feet)</span>
                     <input
                       type="number"
+                      inputMode="decimal"
                       value={length}
                       onChange={(e) => setLength(e.target.value)}
                       placeholder="e.g. 12"
-                      className="mt-2 w-full bg-transparent border-b border-sand-300 focus:border-ink outline-none py-3 text-[15px] text-ink placeholder-sand-400 transition-colors"
+                      className="field__input"
                     />
                   </label>
-                  <label className="block">
-                    <span className="eyebrow !text-[10px]">Width (Feet)</span>
+                  <label className="field">
+                    <span className="field__label">Width (Feet)</span>
                     <input
                       type="number"
+                      inputMode="decimal"
                       value={width}
                       onChange={(e) => setWidth(e.target.value)}
                       placeholder="e.g. 10"
-                      className="mt-2 w-full bg-transparent border-b border-sand-300 focus:border-ink outline-none py-3 text-[15px] text-ink placeholder-sand-400 transition-colors"
+                      className="field__input"
                     />
-                  </label>
-                  <label className="block md:col-span-2">
-                    <span className="eyebrow !text-[10px]">Tile Size (mm)</span>
-                    <div className="relative mt-2">
-                      <select
-                        value={size}
-                        onChange={(e) => setSize(e.target.value)}
-                        className="w-full bg-transparent border-b border-sand-300 focus:border-ink outline-none py-3 pr-10 text-[15px] text-ink transition-colors appearance-none cursor-pointer"
-                      >
-                        <option value="">Select tile format…</option>
-                        {tileSizes.map((s) => (
-                          <option key={s} value={s}>{s}</option>
-                        ))}
-                      </select>
-                      <FiChevronDown
-                        aria-hidden="true"
-                        className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 w-4 h-4 text-sand-500"
-                      />
-                    </div>
                   </label>
                 </div>
 
-                <div className="mt-10 flex flex-wrap items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={calculate}
-                    disabled={!length || !width || !size}
-                    className="btn-primary disabled:opacity-60 disabled:cursor-not-allowed"
-                  >
+                <div className="mt-9" role="group" aria-label="Tile size in millimetres">
+                  <span className="field__label">Tile Size (mm)</span>
+                  <div className="flex flex-wrap gap-2.5">
+                    {tileSizes.map((s) => {
+                      const active = size === s;
+                      return (
+                        <button
+                          key={s}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => setSize(active ? "" : s)}
+                          className={`mono text-[12px] tracking-[0.08em] px-4 py-3 border transition-colors duration-500 ease-editorial ${
+                            active
+                              ? "bg-ink border-ink text-white"
+                              : "bg-transparent border-sand-300 text-ink hover:border-primary hover:text-primary"
+                          }`}
+                        >
+                          {pretty(s)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="mt-9">
+                  <PlanPreview length={length} width={width} size={size} />
+                </div>
+
+                <div className="mt-9 flex flex-wrap items-center gap-6">
+                  <button type="submit" disabled={!length || !width || !size} className="btn-primary">
                     Calculate
                   </button>
-                  <button
-                    type="button"
-                    onClick={reset}
-                    className="text-[12px] tracking-[0.22em] uppercase font-semibold text-sand-600 hover:text-ink transition-colors"
-                  >
+                  <button type="button" onClick={reset} className="btn-link">
+                    <FiRotateCcw className="w-3.5 h-3.5" />
                     Reset
                   </button>
                 </div>
-              </div>
-            </motion.div>
+              </form>
+            </Reveal>
 
             {/* Results */}
-            <motion.div
-              className="lg:col-span-5"
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <div className="bg-ink text-white p-8 md:p-10 lg:p-12 h-full flex flex-col">
-                <div className="flex items-center gap-3 mb-5">
-                  <span className="rule rule-light !w-10" />
-                  <span className="eyebrow eyebrow-light !text-white">Estimate</span>
+            <Reveal delay={0.12} className="lg:col-span-5">
+              <div className="surface-dark relative overflow-hidden h-full flex flex-col p-6 sm:p-8 md:p-10 lg:p-12">
+                <div className="absolute inset-0 tile-grid-light opacity-60 pointer-events-none" />
+                <div className="relative flex flex-col h-full">
+                  <div className="flex items-center gap-4 mb-6">
+                    <span className="block h-px w-10 bg-white/40" />
+                    <span className="eyebrow eyebrow-light">Estimate</span>
+                    {result && (
+                      <motion.span
+                        initial={{ opacity: 0, scale: 0.6 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="ml-auto w-2 h-2 rounded-full bg-ember animate-pulse-ring"
+                      />
+                    )}
+                  </div>
+                  <h2 className="display !text-white text-3xl md:text-[40px] leading-[1.05] mb-6">
+                    Your <em className="display-italic text-ember">requirement.</em>
+                  </h2>
+
+                  <div className="border-t border-white/10" aria-live="polite">
+                    <ResultRow label="Total Area" unit="Sq. Ft." value={result ? result.sqFt : null} />
+                    <ResultRow label="Total Area" unit="Sq. M." value={result ? result.sqm : null} />
+                    <ResultRow label="Tiles Required" unit="Pcs" value={result ? result.tiles : null} />
+                    <ResultRow label="Boxes Required" unit="Boxes" value={result ? result.boxes : null} accent />
+                  </div>
+
+                  <p className="mt-auto pt-8 text-[12px] text-white/45 leading-[1.7]">
+                    This is an approximate estimate. Actual requirement may vary based on cuts,
+                    wastage, and pattern. We recommend ordering 5–10% extra.
+                  </p>
                 </div>
-                <h2 className="display !text-white text-3xl md:text-4xl leading-[1.1] mb-10">
-                  Your <span className="display-italic text-primary">requirement.</span>
-                </h2>
-
-                {!result ? (
-                  <div className="flex-1 flex items-center">
-                    <p className="text-[14px] text-white/55 leading-[1.85]">
-                      Fill in the dimensions and tile size to see your estimated coverage,
-                      total tiles, and boxes required.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="flex flex-col divide-y divide-white/10 flex-1">
-                    <ResultRow label="Total Area (Sq. Ft.)" value={result.sqFt} />
-                    <ResultRow label="Total Area (Sq. M.)" value={result.sqm} />
-                    <ResultRow label="Tiles Required" value={result.tiles} />
-                    <ResultRow label="Boxes Required" value={result.boxes} accent />
-                  </div>
-                )}
-
-                <p className="mt-8 pt-6 border-t border-white/10 text-[12px] text-white/45 leading-[1.7]">
-                  This is an approximate estimate. Actual requirement may vary based on cuts,
-                  wastage, and pattern. We recommend ordering 5–10% extra.
-                </p>
               </div>
-            </motion.div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* 02 — Box coverage reference */}
+      <section className="section bg-bone relative overflow-hidden">
+        <div className="shell">
+          <div className="grid lg:grid-cols-12 gap-10 lg:gap-16">
+            <div className="lg:col-span-5">
+              <SectionHeading
+                index="02"
+                eyebrow="Behind the Numbers"
+                size="display-md"
+                title={
+                  <>
+                    Coverage, <em className="display-italic text-primary">box by box.</em>
+                  </>
+                }
+              />
+              <Stagger className="mt-10 md:mt-12">
+                {method.map((m) => (
+                  <StaggerItem key={m.n} className="group flex gap-5 py-5 border-t border-sand-300 last:border-b">
+                    <span className="mono text-[11px] tracking-[0.2em] text-primary pt-1">{m.n}</span>
+                    <div>
+                      <h3 className="display text-[22px] leading-tight mb-1.5">{m.title}</h3>
+                      <p className="text-[14px] text-sand-600 leading-[1.75]">{m.body}</p>
+                    </div>
+                  </StaggerItem>
+                ))}
+              </Stagger>
+              <Reveal delay={0.2} className="mt-10">
+                <Link to="/packing-details" className="btn-link">
+                  Full packing details
+                  <FiArrowUpRight className="arrow w-4 h-4" />
+                </Link>
+              </Reveal>
+            </div>
+
+            <div className="lg:col-span-7 min-w-0">
+              <Reveal className="flex items-end justify-between gap-4 mb-4">
+                <span className="mono text-[11px] tracking-[0.2em] uppercase text-sand-600">
+                  Formats used by the calculator
+                </span>
+                <span className="mono text-[11px] tracking-[0.2em] uppercase text-sand-500">
+                  {tileSizes.length} sizes
+                </span>
+              </Reveal>
+              <LineDraw className="bg-ink/30" />
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[460px] border-collapse">
+                  <thead>
+                    <tr className="border-b border-sand-300">
+                      {["Tile Size (mm)", "Pcs / Box", "Sq. M. / Box", "Sq. Ft. / Box"].map((h, i) => (
+                        <th
+                          key={h}
+                          className={`mono font-normal text-[10.5px] tracking-[0.18em] uppercase text-sand-600 py-4 px-3 whitespace-nowrap ${
+                            i === 0 ? "text-left pl-0" : "text-right"
+                          }`}
+                        >
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <Stagger as="tbody" stagger={0.06}>
+                    {tileSizes.map((s) => {
+                      const t = tileData[s];
+                      const active = size === s;
+                      return (
+                        <StaggerItem
+                          as="tr"
+                          y={16}
+                          key={s}
+                          onClick={() => setSize(s)}
+                          className={`group cursor-pointer border-b border-sand-300 transition-colors duration-500 ${
+                            active ? "bg-white" : "hover:bg-white/70"
+                          }`}
+                        >
+                          <td className="py-4 pr-3 whitespace-nowrap">
+                            <span className="flex items-center gap-3">
+                              <span
+                                className={`block h-px transition-all duration-500 ease-editorial ${
+                                  active ? "w-6 bg-primary" : "w-0 bg-primary group-hover:w-4"
+                                }`}
+                              />
+                              <span className={`display text-[20px] ${active ? "!text-primary" : ""}`}>{pretty(s)}</span>
+                            </span>
+                          </td>
+                          <td className="mono text-[13px] text-ink/85 py-4 px-3 text-right">{t.pcsPerBox}</td>
+                          <td className="mono text-[13px] text-ink/85 py-4 px-3 text-right">{t.sqm.toFixed(2)}</td>
+                          <td className="mono text-[13px] text-ink/85 py-4 px-3 text-right">{t.sqFt.toFixed(2)}</td>
+                        </StaggerItem>
+                      );
+                    })}
+                  </Stagger>
+                </table>
+              </div>
+              <Reveal delay={0.1} className="mt-5 mono text-[10.5px] tracking-[0.14em] uppercase text-sand-500">
+                Select a row to use that format above
+              </Reveal>
+            </div>
           </div>
         </div>
       </section>
     </main>
   );
 };
-
-const ResultRow = ({ label, value, accent }) => (
-  <div className="py-4 flex items-center justify-between">
-    <span className="text-[12px] tracking-[0.18em] uppercase text-white/55">{label}</span>
-    <span className={`display text-3xl md:text-4xl ${accent ? "!text-primary" : "!text-white"}`}>
-      {value}
-    </span>
-  </div>
-);
 
 export default TilesCalculator;

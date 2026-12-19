@@ -1,70 +1,64 @@
-import React from "react";
-import { motion } from "framer-motion";
-import best_price from "../assets/WhyChoose Us/best-price.png";
-import customer from "../assets/WhyChoose Us/customer.png";
-import design from "../assets/WhyChoose Us/design.png";
-import fastdelivery from "../assets/WhyChoose Us/fast-delivery.png";
-import italiantech from "../assets/WhyChoose Us/italian_tech.png";
-import primimumquality from "../assets/WhyChoose Us/premium_quality.png";
+import { FiAward, FiCpu, FiHeadphones, FiPenTool, FiTag, FiTruck } from "react-icons/fi";
+import { Reveal, SectionHeading, Spotlight, Stagger, StaggerItem } from "../motion";
 
 const items = [
-  { icon: italiantech, title: "Italian Technology", description: "Cutting-edge Italian machinery underpins every line we run, holding finish and tolerance to a single standard." },
-  { icon: primimumquality, title: "Premium Quality", description: "Materials sourced and graded with deliberation. We ship only what we'd lay in our own homes." },
-  { icon: design, title: "Considered Design", description: "Modern, restrained, and tailored — our designs read as confidently quiet rather than fashionable." },
-  { icon: best_price, title: "Honest Pricing", description: "Direct-from-manufacturer pricing means competitive cost without trade-offs on craft." },
-  { icon: fastdelivery, title: "Timely Delivery", description: "Logistics tuned for export — your shipments leave when planned, arrive when promised." },
-  { icon: customer, title: "Customer Care", description: "Long-term relationships, not transactions. We're here before, during, and after the order." },
+  { Icon: FiCpu, title: "Italian Technology", description: "Cutting-edge Italian machinery underpins every line we run, holding finish and tolerance to a single standard." },
+  { Icon: FiAward, title: "Premium Quality", description: "Materials sourced and graded with deliberation. We ship only what we'd lay in our own homes." },
+  { Icon: FiPenTool, title: "Considered Design", description: "Modern, restrained, and tailored — our designs read as confidently quiet rather than fashionable." },
+  { Icon: FiTag, title: "Honest Pricing", description: "Direct-from-manufacturer pricing means competitive cost without trade-offs on craft." },
+  { Icon: FiTruck, title: "Timely Delivery", description: "Logistics tuned for export — your shipments leave when planned, arrive when promised." },
+  { Icon: FiHeadphones, title: "Customer Care", description: "Long-term relationships, not transactions. We're here before, during, and after the order." },
 ];
 
 const WhyChooseUs = () => {
   return (
-    <section className="section bg-ink text-white">
-      <div className="max-w-[1400px] mx-auto px-6 md:px-10 lg:px-12">
-        <div className="grid lg:grid-cols-12 gap-10 mb-14 md:mb-16">
-          <div className="lg:col-span-5">
-            <div className="flex items-center gap-3 mb-5">
-              <span className="rule" />
-              <span className="eyebrow eyebrow-light !text-white">Why Asios</span>
-            </div>
-            <h2 className="display !text-white text-4xl md:text-5xl lg:text-[56px] leading-[1.05]">
-              The standard <br />
-              <span className="display-italic text-primary">we hold ourselves to.</span>
-            </h2>
-          </div>
-          <p className="lg:col-span-7 lg:pl-10 text-[15px] md:text-[16px] text-white/70 leading-[1.85] lg:self-end">
-            Six commitments shape every product, every shipment, and every conversation.
-            They are the reason our partners stay.
-          </p>
+    <section className="section surface-dark relative overflow-hidden">
+      <div className="absolute inset-0 tile-grid-light opacity-60 pointer-events-none" />
+      <div className="absolute -bottom-52 right-0 w-[640px] h-[520px] bg-primary/15 rounded-full blur-[160px] pointer-events-none" />
+
+      <div className="relative shell">
+        <div className="grid lg:grid-cols-12 gap-8 mb-14 md:mb-20 items-end">
+          <SectionHeading
+            light
+            className="lg:col-span-8"
+            index="05"
+            eyebrow="Why Asios"
+            title={
+              <>
+                The standard <br />
+                <em className="display-italic text-ember">we hold ourselves to.</em>
+              </>
+            }
+          />
+          <Reveal delay={0.2} className="lg:col-span-4 lede lede-light">
+            Six commitments shape every product, every shipment, and every conversation. They are the reason our
+            partners stay.
+          </Reveal>
         </div>
 
-        <div className="grid lg:grid-cols-3 md:grid-cols-2 grid-cols-1 border-t border-l border-white/10">
-          {items.map((item, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.6, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] }}
-              className="group relative p-8 md:p-10 border-b border-r border-white/10 hover:bg-white/[0.03] transition-colors duration-500"
-            >
-              <span className="absolute top-6 right-6 display text-sm text-white/30 font-medium">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <img
-                src={item.icon}
-                alt=""
-                aria-hidden="true"
-                className="w-12 h-12 object-contain mb-6 brightness-0 invert opacity-90"
-              />
-              <h3 className="display !text-white text-2xl md:text-[28px] mb-3 leading-tight">
-                {item.title}
-              </h3>
-              <p className="text-[14px] text-white/65 leading-[1.75]">
-                {item.description}
-              </p>
-            </motion.div>
+        <Stagger className="grid lg:grid-cols-3 md:grid-cols-2 grid-cols-1 border-t border-l border-white/10" stagger={0.08}>
+          {items.map(({ Icon, title, description }, i) => (
+            <StaggerItem key={title}>
+              <Spotlight className="group h-full p-8 md:p-10 border-b border-r border-white/10 min-h-[280px] flex flex-col">
+                <div className="relative flex items-start justify-between mb-12">
+                  <span className="relative flex items-center justify-center w-14 h-14 border border-white/20 transition-all duration-700 ease-editorial group-hover:border-ember group-hover:rotate-45">
+                    <Icon className="w-6 h-6 text-white transition-transform duration-700 ease-editorial group-hover:-rotate-45 group-hover:text-ember" />
+                  </span>
+                  <span className="mono text-[11px] tracking-[0.2em] text-white/35 group-hover:text-ember transition-colors duration-500">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                </div>
+                <h3 className="relative display !text-white text-[28px] md:text-[32px] mb-3 leading-tight">{title}</h3>
+                <p className="relative text-[14.5px] text-white/60 leading-[1.8] group-hover:text-white/80 transition-colors duration-500">
+                  {description}
+                </p>
+                <span className="relative mt-auto pt-8 block">
+                  <span className="block h-px w-8 bg-white/25 group-hover:w-full group-hover:bg-ember transition-all duration-700 ease-editorial" />
+                </span>
+              </Spotlight>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       </div>
     </section>
   );

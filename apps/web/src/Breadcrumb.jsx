@@ -1,51 +1,39 @@
+/* eslint-disable react/prop-types */
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
+import { EASE } from "./motion";
 
 const Breadcrumb = ({ items = [], className = "" }) => {
   return (
-    <nav
-      aria-label="Breadcrumb"
-      className={`relative bg-ink/85 backdrop-blur-xl text-white border-b border-white/10 overflow-hidden ${className}`}
-    >
-      {/* ambient red shimmer — same as the header marquee strip */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-10 left-1/4 w-72 h-32 bg-primary/25 rounded-full blur-3xl" />
-        <div className="absolute -top-6 right-1/4 w-80 h-32 bg-primary/15 rounded-full blur-3xl" />
-      </div>
-
-      <div className="relative max-w-[1400px] mx-auto px-6 md:px-10 lg:px-12 py-3 md:py-3.5">
-        <ol className="flex items-center flex-wrap gap-2 text-[10.5px] tracking-[0.22em] uppercase">
+    <nav aria-label="Breadcrumb" className={`relative bg-bone border-b border-ink/10 ${className}`}>
+      <div className="shell py-3.5">
+        <ol className="flex items-center flex-wrap gap-x-3 gap-y-1 mono text-[10.5px] tracking-[0.18em] uppercase">
           {items.map((item, i) => {
             const isLast = i === items.length - 1;
             return (
-              <li key={i} className="flex items-center gap-2">
+              <motion.li
+                key={i}
+                className="flex items-center gap-3"
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.6, delay: 0.25 + i * 0.07, ease: EASE }}
+              >
                 {item.to && !isLast ? (
-                  <Link
-                    to={item.to}
-                    className="text-white/55 hover:text-primary transition-colors"
-                  >
+                  <Link to={item.to} className="text-sand-500 hover:text-primary transition-colors">
                     {item.label}
                   </Link>
                 ) : (
-                  <span
-                    className={`flex items-center gap-2 ${
-                      isLast ? "text-white" : "text-white/55"
-                    }`}
-                  >
-                    {isLast && (
-                      <span
-                        className="w-1 h-1 rounded-full bg-primary"
-                        aria-hidden="true"
-                      />
-                    )}
+                  <span className={`flex items-center gap-2 ${isLast ? "text-ink" : "text-sand-500"}`}>
+                    {isLast && <span className="w-1.5 h-1.5 bg-primary rotate-45" aria-hidden="true" />}
                     {item.label}
                   </span>
                 )}
                 {!isLast && (
-                  <span className="text-white/25" aria-hidden="true">
+                  <span className="text-sand-300" aria-hidden="true">
                     /
                   </span>
                 )}
-              </li>
+              </motion.li>
             );
           })}
         </ol>

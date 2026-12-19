@@ -1,71 +1,47 @@
-import React, { useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollToPlugin } from "gsap/ScrollToPlugin";
-import leftImg1 from "../assets/about/img1.jpg";
-import leftImg2 from "../assets/about/img2.jpg";
-import leftImg3 from "../assets/about/img3.jpg";
-import leftImg4 from "../assets/about/img4.jpg";
-import rightImg1 from "../assets/about/img5.jpg";
-import rightImg2 from "../assets/about/img6.jpg";
-import rightImg3 from "../assets/about/img7.jpg";
-import rightImg4 from "../assets/about/img8.jpg";
+import { Marquee } from "../motion";
+import img7 from "../assets/about/img7.webp";
+import img8 from "../assets/about/img8.webp";
+import tiles1 from "../assets/Tiles1.webp";
+import tiles2 from "../assets/Tiles2.webp";
+import pvc from "../assets/pvc1.webp";
+import ceiling from "../assets/celing-panel.webp";
+import product from "../assets/product.webp";
 
-gsap.registerPlugin(ScrollToPlugin);
+const rowA = [img7, tiles1, pvc, img8];
+const rowB = [tiles2, ceiling, product, img7];
 
-const OppositeScrollImages = () => {
-  const leftImages = [
-    leftImg1,
-    leftImg2,
-    leftImg3,
-    leftImg4,
-    rightImg1,
-    rightImg2,
-    rightImg3,
-    rightImg4
-  ];
+const Frame = ({ src, tall }) => (
+  <div
+    className={`group relative shrink-0 overflow-hidden bg-coal ${
+      tall ? "w-[200px] md:w-[300px] aspect-[3/4]" : "w-[260px] md:w-[420px] aspect-[4/3]"
+    }`}
+  >
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1400ms] ease-editorial group-hover:scale-[1.06]"
+    />
+  </div>
+);
 
-  const scrollContainerRef1 = useRef(null);
-
-  useEffect(() => {
-    const leftScrollHeight = scrollContainerRef1.current.scrollHeight;
-
-    gsap.to(scrollContainerRef1.current, {
-      scrollTo: { y: leftScrollHeight, autoKill: false },
-      duration: 100,
-      ease: "none",
-      repeat: -1,
-      modifiers: {
-        scrollTo: (y) => y % leftScrollHeight
-      }
-    });
-  }, []);
-
+// Two image bands travelling in opposite directions.
+const ImgSlider = () => {
   return (
-    <div className="flex w-full gap-2 ">
-      <div ref={scrollContainerRef1} className="h-full overflow-hidden">
-        <div className="flex flex-col gap-2">
-          {leftImages.map((image, index) => (
-            <div key={index} className="w-full h-96">
-              <img
-                src={image}
-                alt={`Left Slide ${index + 1}`}
-                className="w-full h-full object-cover"
-              />
-            </div>
-          ))}
-          {leftImages.map((image, index) => (
-            <div key={index + leftImages.length} className="w-full h-96">
-              <img
-                src={image}
-                alt={`Left Slide ${index + 1}`}
-                className="w-full h-full object-cover"
-              />
-            </div>
-          ))}
-        </div>
-      </div>
+    <div className="flex flex-col gap-3 md:gap-5" aria-hidden="true">
+      <Marquee duration={60} gap="1.25rem" className="items-end">
+        {rowA.map((src, i) => (
+          <Frame key={i} src={src} tall={i % 2 === 0} />
+        ))}
+      </Marquee>
+      <Marquee duration={70} reverse gap="1.25rem" className="items-start">
+        {rowB.map((src, i) => (
+          <Frame key={i} src={src} tall={i % 2 === 1} />
+        ))}
+      </Marquee>
     </div>
   );
 };
 
-export default OppositeScrollImages;
+export default ImgSlider;
