@@ -26,9 +26,13 @@ const Second_product_details = () => {
   const navigate = useNavigate();
   const { _id } = useParams();
   const location = useLocation();
+  // The list page passes a trimmed product without `details`. Use it for an instant
+  // first paint, but always fetch the full record for the specifications.
   const productFromState = location.state?.product;
-  const { data: fetchedProduct } = useGetProductById(productFromState ? null : _id);
-  const product = productFromState || fetchedProduct;
+  const { data: fetchedProduct, error: fetchError } = useGetProductById(_id);
+  const fullProduct = fetchedProduct?._id === _id ? fetchedProduct : null;
+  const product = fullProduct || productFromState;
+  const specsReady = Boolean(fullProduct || fetchError);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [viewerIsOpen, setViewerIsOpen] = useState(false);
@@ -156,7 +160,7 @@ const Second_product_details = () => {
               </h1>
 
               {/* Spec table */}
-              {product ? (
+              {product && specsReady ? (
                 specs.length > 0 ? (
                   <dl className="border-t border-sand-200">
                     {specs.map((s) => (
