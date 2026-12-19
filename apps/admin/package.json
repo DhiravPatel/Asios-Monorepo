@@ -1,6 +1,9 @@
 {
   "name": "@asios/admin",
   "version": "1.0.0",
+  "engines": {
+    "node": "22.x"
+  },
   "private": true,
   "dependencies": {
     "@ant-design/icons": "^5.4.0",
